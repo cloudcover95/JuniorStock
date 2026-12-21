@@ -1,4 +1,4 @@
-"""One research cycle. Pack + swarm entry + local gate.
+"""One research cycle. Pack + swarm entry + local gate + schema.
 Protocol: goldend-osai-omega/1
 
 No broker. No hardware.
@@ -9,6 +9,7 @@ from typing import Any
 
 from juniorstock.core.trit_pack import pack_telemetry
 from juniorstock.engines.swarm.entry import process
+from juniorstock.schema import validate
 
 
 def cycle(ticker: str, close: float, volume: float, score: float = 0.5, qty: float = 1.0) -> dict[str, Any]:
@@ -16,4 +17,5 @@ def cycle(ticker: str, close: float, volume: float, score: float = 0.5, qty: flo
     payload = process(ticker, raw, consensus_score=score, qty=qty)
     payload["pack_check"] = pack_telemetry(close, volume)
     payload["cycle"] = True
+    payload["schema_issues"] = validate(payload)
     return payload
