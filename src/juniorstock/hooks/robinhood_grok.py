@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from juniorstock.core.meta import crypto_meta, option_meta
 from juniorstock.cycle import cycle
 from juniorstock.gate.local_paper import evaluate
 from juniorstock.ledger import append
@@ -28,6 +29,9 @@ def hook(
     score: float = 0.5,
     qty: float = 1.0,
     write: bool = True,
+    strike: float | None = None,
+    expiry: str = "",
+    chain: str = "",
 ) -> dict[str, Any]:
     klass = asset_class.strip().lower()
     if klass not in ASSET_CLASSES:
@@ -41,6 +45,11 @@ def hook(
     payload["submitted"] = False
     payload["broker"] = False
     payload["paper"] = True
+
+    if klass == "option" and strike is not None:
+        payload["meta"] = option_meta(strike, expiry or "")
+    elif klass == "crypto":
+        payload["meta"] = crypto_meta(ticker, chain=chain)
 
     if payload.get("action") == "HOLD" or float(payload.get("qty", 0)) <= 0:
         payload["gate"] = {"pass": False, "reason": "hold", "paper": True}
