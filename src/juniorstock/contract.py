@@ -3,6 +3,7 @@ Protocol: goldend-osai-omega/1
 """
 from __future__ import annotations
 
+from juniorstock.liability import RAILS
 from juniorstock.version import __version__
 
 CONTRACT = {
@@ -12,6 +13,8 @@ CONTRACT = {
     "broker": False,
     "model_pull": False,
     "execute": False,
-    "entry": "juniorstock.cycle",
+    "standalone": True,
+    "entry": "juniorstock.close",
     "hook": "juniorstock.hooks.robinhood_grok.hook",
+    "liability": RAILS,
 }
