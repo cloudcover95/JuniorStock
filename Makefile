@@ -1,5 +1,5 @@
 # path: Makefile
-.PHONY: install test lint clean build
+.PHONY: install test lint clean build phase-check
 
 install:
 	pip install --upgrade pip
@@ -9,8 +9,11 @@ lint:
 	ruff check src/ tests/
 	ruff format --check src/ tests/
 
- test:
+test:
 	pytest tests/ -v --tb=short
+
+phase-check:
+	PYTHONPATH=src python -m juniorstock.checks.phase_check
 
 clean:
 	rm -rf build/ dist/ *.egg-info .pytest_cache
