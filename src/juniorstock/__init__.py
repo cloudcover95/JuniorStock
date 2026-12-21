@@ -5,6 +5,7 @@ Standalone. JuniorHome is optional.
 """
 from juniorstock.version import __version__
 
+from juniorstock.banner import BANNER
 from juniorstock.batch import run_batch, schema_ok
 from juniorstock.close import close
 from juniorstock.contract import CONTRACT
@@ -23,6 +24,7 @@ from juniorstock.status import status
 __all__ = [
     "__version__",
     "CONTRACT",
+    "BANNER",
     "RAILS",
     "UniversalAssetNode",
     "pack_telemetry",
