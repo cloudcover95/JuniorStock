@@ -11,6 +11,7 @@ from juniorstock.about import about
 from juniorstock.banner import BANNER
 from juniorstock.close import close
 from juniorstock.hooks.robinhood_grok import hook
+from juniorstock.identity import write_identity
 from juniorstock.report import summarize
 from juniorstock.status import status
 
@@ -26,11 +27,15 @@ def main() -> int:
     p.add_argument("--report", action="store_true")
     p.add_argument("--status", action="store_true")
     p.add_argument("--about", action="store_true")
+    p.add_argument("--identity", action="store_true")
     p.add_argument("--write", action="store_true")
     args = p.parse_args()
 
     if args.about:
         print(json.dumps(about(), indent=2))
+        return 0
+    if args.identity:
+        print(write_identity())
         return 0
     if args.status:
         snap = status()
