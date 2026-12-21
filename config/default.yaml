@@ -1,0 +1,23 @@
+# Default config for JuniorStock.
+# Aligns with config/loader.py expectations.
+# Protocol: goldend-osai-omega/1
+
+protocol: goldend-osai-omega/1
+rate: 0.05
+model_pull: false
+mint: false
+socket: false
+paper: true
+
+runtime:
+  bind: 127.0.0.1
+  port: 8080
+
+feeds:
+  provider: yfinance
+  sim: false
+
+gate:
+  max_aggregate: 25000
+  wash_trade: true
+  live_requires_toggle: true
