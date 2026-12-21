@@ -1,4 +1,4 @@
-"""One research cycle. Pack + swarm entry + local gate + schema + liability.
+"""One research cycle. Pack + swarm entry + local gate + schema + liability + layer.
 Protocol: goldend-osai-omega/1
 """
 from __future__ import annotations
@@ -7,6 +7,7 @@ from typing import Any
 
 from juniorstock.core.trit_pack import pack_telemetry
 from juniorstock.engines.swarm.entry import process
+from juniorstock.layers import select
 from juniorstock.liability import stamp
 from juniorstock.schema import validate
 from juniorstock.version import __version__
@@ -18,6 +19,8 @@ def cycle(ticker: str, close: float, volume: float, score: float = 0.5, qty: flo
     payload["pack_check"] = pack_telemetry(close, volume)
     payload["cycle"] = True
     payload["sdk"] = __version__
+    payload["layer"] = select("L1")
+    payload["hid_on_equity"] = False
     payload = stamp(payload)
     payload["schema_issues"] = validate(payload)
     return payload
