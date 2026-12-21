@@ -1,11 +1,7 @@
 """Optional research hook for the Robinhood Grok Bot / Trading MCP plugin.
 Protocol: goldend-osai-omega/1
 
-Context: Robinhood launched a Grok Bot plugin on 2026-12-17 connected to its
-Trading MCP server for equities, options, and crypto.
-
-This hook does not call that server. It records a research intent and runs
-the local paper gate. Live use stays operator-gated in JuniorHome.
+This hook does not call that server. Paper default. Local gate first.
 """
 from __future__ import annotations
 
@@ -15,6 +11,7 @@ from juniorstock.core.meta import crypto_meta, option_meta
 from juniorstock.cycle import cycle
 from juniorstock.gate.local_paper import evaluate
 from juniorstock.ledger import append
+from juniorstock.version import __version__
 
 PLUGIN = "robinhood-grok-bot"
 PLUGIN_DATE = "2026-12-17"
@@ -35,7 +32,7 @@ def hook(
 ) -> dict[str, Any]:
     klass = asset_class.strip().lower()
     if klass not in ASSET_CLASSES:
-        return {"ok": False, "reason": "unsupported_asset_class", "paper": True, "broker": False}
+        return {"ok": False, "reason": "unsupported_asset_class", "paper": True, "broker": False, "sdk": __version__}
 
     payload = cycle(ticker, close, volume, score=score, qty=qty)
     payload["hook"] = PLUGIN
@@ -45,6 +42,7 @@ def hook(
     payload["submitted"] = False
     payload["broker"] = False
     payload["paper"] = True
+    payload["sdk"] = __version__
 
     if klass == "option" and strike is not None:
         payload["meta"] = option_meta(strike, expiry or "")
