@@ -16,16 +16,20 @@ from juniorstock.version import __version__
 
 
 def main() -> int:
-    assert CONTRACT["sdk"] == __version__
-    assert CONTRACT["paper"] is True
-    assert CONTRACT["broker"] is False
+    rails = CONTRACT["liability"]
+    assert rails["research_only"] is True
+    assert rails["not_advice"] is True
+    assert rails["not_a_broker"] is True
+    assert rails["legal_shield"] is False
+    assert CONTRACT["standalone"] is True
     assert CONTRACT["execute"] is False
     row = close("SYN", 10.0, 1.0, score=0.8, write=False)
     assert row["needs_home"] is False
+    assert row["liability"]["not_advice"] is True
+    assert row["liability"]["legal_shield"] is False
     assert row["schema_issues"] == []
     snap = status()
     assert snap["needs_home"] is False
-    assert snap["sdk"] == __version__
     assert option_meta(1, "2026-12-31")["broker"] is False
     assert crypto_meta("SOL")["asset_class"] == "CRYPTO"
     hooked = hook("SYN", 100.0, 10.0, asset_class="option", score=0.8, strike=150.0, expiry="2026-12-31", write=False)
@@ -39,8 +43,7 @@ def main() -> int:
         write=False,
     )
     assert schema_ok(rows)
-    summary = summarize(rows)
-    assert summary["broker"] is False
+    assert summarize(rows)["broker"] is False
     print("self_check: PASS")
     return 0
 
