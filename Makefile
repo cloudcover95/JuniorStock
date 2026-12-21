@@ -12,8 +12,9 @@ lint:
 test:
 	pytest tests/ -v --tb=short
 
+# Insert src first so the root juniorstock/ shim does not shadow the package.
 phase-check:
-	PYTHONPATH=src python -m juniorstock.checks.phase_check
+	python -c "import sys; sys.path.insert(0, 'src'); from juniorstock.checks.phase_check import main; raise SystemExit(main())"
 
 clean:
 	rm -rf build/ dist/ *.egg-info .pytest_cache
