@@ -1,7 +1,7 @@
 """JuniorStock research SDK.
 Protocol: goldend-osai-omega/1
 """
-__version__ = "6.3.0"
+from juniorstock.version import __version__
 
 from juniorstock.batch import run_batch, schema_ok
 from juniorstock.core.asset_class import normalize_class

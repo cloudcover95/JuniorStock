@@ -7,10 +7,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from juniorstock import __version__
 from juniorstock.core.trit_pack import pack_telemetry
 from juniorstock.engines.swarm.entry import process
 from juniorstock.schema import validate
+from juniorstock.version import __version__
 
 
 def cycle(ticker: str, close: float, volume: float, score: float = 0.5, qty: float = 1.0) -> dict[str, Any]:
