@@ -4,6 +4,7 @@ Protocol: goldend-osai-omega/1
 from juniorstock.version import __version__
 
 from juniorstock.batch import run_batch, schema_ok
+from juniorstock.contract import CONTRACT
 from juniorstock.core.asset_class import normalize_class
 from juniorstock.core.trit_pack import pack_telemetry, winsor_p95_i2s
 from juniorstock.core.universal_asset import UniversalAssetNode
@@ -16,6 +17,7 @@ from juniorstock.schema import validate
 
 __all__ = [
     "__version__",
+    "CONTRACT",
     "UniversalAssetNode",
     "pack_telemetry",
     "winsor_p95_i2s",
