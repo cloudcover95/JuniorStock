@@ -18,6 +18,7 @@ from juniorstock.engines.swarm.research_runner import run_research
 from juniorstock.gate.local_paper import evaluate
 from juniorstock.hooks.robinhood_grok import hook as robinhood_grok
 from juniorstock.identity import write_identity
+from juniorstock.layers import probe, select
 from juniorstock.liability import RAILS, stamp
 from juniorstock.report import summarize
 from juniorstock.schema import validate
@@ -27,6 +28,8 @@ __all__ = [
     "__version__",
     "about",
     "write_identity",
+    "probe",
+    "select",
     "CONTRACT",
     "BANNER",
     "RAILS",
