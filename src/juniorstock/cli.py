@@ -9,6 +9,7 @@ import json
 
 from juniorstock.engines.swarm.research_runner import run_research
 from juniorstock.hooks.robinhood_grok import hook
+from juniorstock.report import summarize
 
 
 def main() -> int:
@@ -19,6 +20,7 @@ def main() -> int:
     p.add_argument("--score", type=float, default=0.5)
     p.add_argument("--hook", choices=("none", "robinhood-grok"), default="none")
     p.add_argument("--class", dest="asset_class", default="equity")
+    p.add_argument("--report", action="store_true")
     args = p.parse_args()
 
     if args.hook == "robinhood-grok":
@@ -38,7 +40,10 @@ def main() -> int:
             consensus_score=args.score,
             qty=0.0,
         )
-    print(json.dumps(payload, indent=2))
+    if args.report:
+        print(json.dumps(summarize([payload]), indent=2))
+    else:
+        print(json.dumps(payload, indent=2))
     return 0
 
 
