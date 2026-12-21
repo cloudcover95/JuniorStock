@@ -12,5 +12,9 @@ Protocol: goldend-osai-omega/1
 | 5 Swarm gate / no EXECUTE_LONG | done |
 | 6 Research handoff | done |
 | 7 Gate harden (aggregate, rate, side) | done |
+| 8 Safe runner | done |
+| 9 Gaia receipt on consume | done |
 
-Remaining later: live broker client wiring (operator), stub implementations, yfinance crash fix in legacy runner.
+Research path is complete for paper / own-capital use.
+
+Explicitly out of scope until an operator opts in: live broker wiring, HID on equity, model pull, third-party capital.
