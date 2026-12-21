@@ -5,6 +5,7 @@ Standalone. JuniorHome is optional.
 """
 from juniorstock.version import __version__
 
+from juniorstock.about import about
 from juniorstock.banner import BANNER
 from juniorstock.batch import run_batch, schema_ok
 from juniorstock.close import close
@@ -23,6 +24,7 @@ from juniorstock.status import status
 
 __all__ = [
     "__version__",
+    "about",
     "CONTRACT",
     "BANNER",
     "RAILS",

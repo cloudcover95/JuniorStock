@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 
+from juniorstock.about import about
 from juniorstock.banner import BANNER
 from juniorstock.close import close
 from juniorstock.hooks.robinhood_grok import hook
@@ -29,7 +30,7 @@ def main() -> int:
     args = p.parse_args()
 
     if args.about:
-        print(BANNER)
+        print(json.dumps(about(), indent=2))
         return 0
     if args.status:
         snap = status()
