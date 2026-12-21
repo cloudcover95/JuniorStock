@@ -6,11 +6,11 @@ build-backend = "hatchling.build"
 [project]
 name = "juniorstock"
 version = "6.3.0"
-description = "Sovereign Quant Trading SDK & KPZ Tensor Engine"
+description = "Free MIT local-first quant research SDK. I2_S/trit packing, propose/hold swarm, paper default. Not advice. Not a broker. NFA."
 authors = [{name = "JuniorCloud LLC"}]
 readme = "README.md"
 requires-python = ">=3.9"
-license = {text = "Apache-2.0"}
+license = {text = "MIT"}
 
 dependencies = [
     "numpy>=1.26.0,<2.0.0",
@@ -41,6 +41,9 @@ full = [
     "bitnet-mlx",
     "crispy-mouse"
 ]
+
+[project.scripts]
+juniorstock = "juniorstock.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/juniorstock"]
