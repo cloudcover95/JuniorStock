@@ -1,9 +1,12 @@
 """JuniorStock research SDK.
 Protocol: goldend-osai-omega/1
+
+Standalone. JuniorHome is optional.
 """
 from juniorstock.version import __version__
 
 from juniorstock.batch import run_batch, schema_ok
+from juniorstock.close import close
 from juniorstock.contract import CONTRACT
 from juniorstock.core.asset_class import normalize_class
 from juniorstock.core.trit_pack import pack_telemetry, winsor_p95_i2s
@@ -23,6 +26,7 @@ __all__ = [
     "winsor_p95_i2s",
     "run_research",
     "cycle",
+    "close",
     "evaluate",
     "run_batch",
     "schema_ok",
