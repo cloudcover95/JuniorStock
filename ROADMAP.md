@@ -1,17 +1,25 @@
-# JuniorStock Roadmap
+# Roadmap
 
 Protocol: goldend-osai-omega/1
 
-## T0 (this pass)
-- Import hygiene: root `juniorstock/` is a shim; installable package is `src/juniorstock`
-- Placeholder cleanup in root `__init__.py`, `engine/orchestrator.py`, this file
-- `config/default.yaml` added
-- Optional deps declared
+## Done (research path)
 
-## Next
-- Wire privilege-split gate (paper runtime + ledger)
-- UI into JuniorHome module
-- Robinhood adapter behind gate (paper default)
-- Trit pack path for signals
+- Import hygiene, config, optional research deps
+- I2_S trit pack and UniversalAssetNode
+- Research swarm (no EXECUTE_*)
+- Paper gate handoff, tritvec, Gaia receipt, FieldCore tick
+- Safe runner, phase check, synthetic dry-run
+- Loopback viewport in JuniorHome
 
-See JuniorHome `docs/JUNIORSTOCK_MODERNIZATION_PLAN.md`.
+## Operator-gated (not this phase)
+
+- Live broker client
+- HID on non-equity HMI only
+- External compute for anything past mini
+
+## Explicitly not planned
+
+- Payment for inference
+- Third-party capital
+- Personalized trade advice
+- Performance claims
