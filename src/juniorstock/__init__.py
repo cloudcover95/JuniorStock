@@ -3,7 +3,7 @@ Protocol: goldend-osai-omega/1
 """
 __version__ = "6.3.0"
 
-from juniorstock.batch import run_batch
+from juniorstock.batch import run_batch, schema_ok
 from juniorstock.core.asset_class import normalize_class
 from juniorstock.core.trit_pack import pack_telemetry, winsor_p95_i2s
 from juniorstock.core.universal_asset import UniversalAssetNode
@@ -15,6 +15,7 @@ from juniorstock.report import summarize
 from juniorstock.schema import validate
 
 __all__ = [
+    "__version__",
     "UniversalAssetNode",
     "pack_telemetry",
     "winsor_p95_i2s",
@@ -22,6 +23,7 @@ __all__ = [
     "cycle",
     "evaluate",
     "run_batch",
+    "schema_ok",
     "summarize",
     "robinhood_grok",
     "normalize_class",
