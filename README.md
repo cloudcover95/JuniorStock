@@ -6,35 +6,42 @@ Not investment advice. Not a broker. No performance claims. No payment for infer
 
 Protocol: `goldend-osai-omega/1` — rate 0.05, `mint/socket/model_pull` false, loopback / stdio.
 
+## Pair with JuniorHome
+
+JuniorStock **researches**. JuniorHome **gates and records**.
+
+| JuniorStock | JuniorHome |
+|-------------|------------|
+| Trit pack, UniversalAssetNode, research cycle | Privilege-split gate (canonical) |
+| Local paper mirror, schema, batch, ledger | Paper runtime, tritvec, Gaia receipt, FieldCore tick |
+| Optional Robinhood Grok research hook (no MCP call) | Optional live adapter skeleton, `RH_LIVE=1` only |
+| `handoff.to_home()` shapes the consume payload | `kernel/stock/consume_research.py` consumes it |
+| No broker, no HID, no model pull | Viewport at 127.0.0.1:8765, read-only |
+
+JuniorStock does not place orders. JuniorHome does not invent signals.
+
 ## Capabilities
 
 | Capability | Where |
 |------------|--------|
-| I2_S / trit pack (Winsor-P95 → trit → I2_S) | `src/juniorstock/core/trit_pack.py` |
-| UniversalAssetNode (equity + web3 telemetry) | `src/juniorstock/core/universal_asset.py` |
-| Research swarm (PROPOSE / HOLD only, never EXECUTE_*) | `src/juniorstock/engines/swarm/` |
-| Equity path blocks HID / crispy-mouse | `engines/swarm/gate_patch.py` |
-| Safe feed helpers (no 1D index crash) | `src/juniorstock/feeds/safe_yf.py` |
-| Phase self-check | `make phase-check` |
-| Synthetic dry-run (no network) | `examples/synthetic_dry_run.py` |
-
-Deterministic pre-trade gates (paper default, wash guard, notional + aggregate caps, rate throttle), tritvec ingest, Gaia receipts, FieldCore tick, and the loopback viewport live in **JuniorHome** `kernel/stock/`.
-
-Optional MLX via the `apple_silicon` extra. The trit path does not need it.
+| I2_S / trit pack | `src/juniorstock/core/trit_pack.py` |
+| Research cycle + schema | `src/juniorstock/cycle.py` |
+| Home handoff | `src/juniorstock/handoff.py` |
+| Local paper gate | `src/juniorstock/gate/local_paper.py` |
+| Research swarm entry | `src/juniorstock/engines/swarm/entry.py` |
+| Optional paper hook | `src/juniorstock/hooks/robinhood_grok.py` |
 
 ## Quick start
 
 ```bash
 pip install -e ".[dev]"
-make phase-check
+make check
 python examples/synthetic_dry_run.py
 ```
 
-Installable package is `src/juniorstock`. A root `juniorstock/` shim exists so accidental imports fail closed; `make phase-check` inserts `src` first.
-
 ## Out of scope
 
-- Live broker wiring (operator-gated, not enabled)
+- Live broker wiring (operator-gated in JuniorHome, not enabled)
 - HID macros on equity trades
 - Model pull
 - Third-party capital or personalized advice

@@ -2,33 +2,39 @@
 
 Protocol: goldend-osai-omega/1  
 License: MIT  
-Envelope: ~45 W, local-first, air-gapped by default
+Envelope: ~45 W, local-first
 
-## Identity
+## Pair
 
-- Research SDK. Not a broker. Not advice.
-- Paper / own-capital default.
-- No payment for inference.
-- `model_pull` false. Loopback / stdio only.
+JuniorStock is the research producer. JuniorHome is the gate and vault.
+
+```
+JuniorStock cycle / to_home()
+        ↓
+JuniorHome consume_research
+        ↓
+privilege-split gate + tritvec + Gaia receipt + FieldCore tick
+```
+
+JuniorStock never calls a broker. JuniorHome's live adapter stays behind an explicit toggle.
 
 ## Stack
 
-| Layer | Tech |
-|-------|------|
-| Protocol | `goldend-osai-omega/1`, rate 0.05 |
-| Pack | Winsor-P95 → trit `{-1,0,1}` → I2_S |
-| Telemetry | UniversalAssetNode (`WEB3` or `EQUITY`) |
-| Signals | Research swarm: `PROPOSE_BUY` / `PROPOSE_SELL` / `HOLD` |
-| Gates | JuniorHome privilege-split: wash, caps, rate, paper default |
-| Vault | tritvec insert + Gaia receipt + FieldCore tick |
-| UI | JuniorHome stock viewport, 127.0.0.1:8765, read-only |
-| Optional | MLX (`apple_silicon` extra) |
+| Layer | Owner | Tech |
+|-------|--------|------|
+| Protocol | both | `goldend-osai-omega/1`, rate 0.05 |
+| Pack | JuniorStock | Winsor-P95 → trit → I2_S |
+| Signal | JuniorStock | `PROPOSE_BUY` / `PROPOSE_SELL` / `HOLD` |
+| Local mirror | JuniorStock | side, qty, price checks |
+| Canonical gate | JuniorHome | wash, caps, rate, paper default |
+| Vault | JuniorHome | tritvec, Gaia receipt, FieldCore |
+| UI | JuniorHome | 127.0.0.1:8765, read-only |
+| Optional hook | JuniorStock | paper only, no Trading MCP call |
 
 ## Checks
 
 ```bash
-make phase-check
-python examples/synthetic_dry_run.py
+make check
 ```
 
 Home-side: `python -m kernel.checks.stock_phase_check`
@@ -36,5 +42,5 @@ Home-side: `python -m kernel.checks.stock_phase_check`
 ## Boundaries
 
 - Equity never uses HID.
-- No unsolicited model download.
-- Live execution requires an explicit operator toggle and is not shipped enabled.
+- No model pull.
+- Live execution is not shipped enabled.
