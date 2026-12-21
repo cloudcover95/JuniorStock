@@ -1,19 +1,17 @@
-# path: src/juniorstock/engines/swarm/__init__.py
-#!/usr/bin/env python3
+"""JuniorStock swarm.
+Protocol: goldend-osai-omega/1
+
+Default path is the research entry. The older consensus graph is still
+importable but is not the supported equity path.
 """
-JuniorStock Swarm Package (V6.4)
+from juniorstock.engines.swarm.compat import process_market_node
+from juniorstock.engines.swarm.entry import process
 
-Includes consensus graph, BitNet bridge, and SovereignExecutionBus.
-"""
-
-from .consensus_graph import JCSwarmOrchestrator
 try:
-    from .bitnet_bridge import BitNetCognitiveBridge
+    from juniorstock.engines.swarm.consensus_graph import JCSwarmOrchestrator
 except ImportError:
-    BitNetCognitiveBridge = None
-try:
-    from .execution_bus import SovereignExecutionBus
-except ImportError:
-    SovereignExecutionBus = None
+    JCSwarmOrchestrator = None
 
-__all__ = ["JCSwarmOrchestrator", "BitNetCognitiveBridge", "SovereignExecutionBus"]
+RESEARCH_ENTRY = "juniorstock.engines.swarm.entry.process"
+
+__all__ = ["process", "process_market_node", "RESEARCH_ENTRY", "JCSwarmOrchestrator"]
