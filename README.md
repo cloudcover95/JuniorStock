@@ -1,48 +1,47 @@
 # JuniorStock
 
-Free, MIT, local-first quant **research** SDK for the ~45 W edge.
+Free, MIT, local-first quant **research** SDK. Works on its own.
 
 Not investment advice. Not a broker. No performance claims. No payment for inference. Own-capital / paper use at your own risk. NFA.
 
-Protocol: `goldend-osai-omega/1` — rate 0.05, `mint/socket/model_pull` false, loopback / stdio.
+Protocol: `goldend-osai-omega/1` — rate 0.05, `mint/socket/model_pull` false.
 
-## Pair with JuniorHome
+You do **not** need JuniorHome to use this repo. Clone, install, run. Research, local paper gate, schema check, and a local ledger all live here.
 
-JuniorStock **researches**. JuniorHome **gates and records**.
-
-| JuniorStock | JuniorHome |
-|-------------|------------|
-| Trit pack, UniversalAssetNode, research cycle | Privilege-split gate (canonical) |
-| Local paper mirror, schema, batch, ledger | Paper runtime, tritvec, Gaia receipt, FieldCore tick |
-| Optional Robinhood Grok research hook (no MCP call) | Optional live adapter skeleton, `RH_LIVE=1` only |
-| `handoff.to_home()` shapes the consume payload | `kernel/stock/consume_research.py` consumes it |
-| No broker, no HID, no model pull | Viewport at 127.0.0.1:8765, read-only |
-
-JuniorStock does not place orders. JuniorHome does not invent signals.
-
-## Capabilities
-
-| Capability | Where |
-|------------|--------|
-| I2_S / trit pack | `src/juniorstock/core/trit_pack.py` |
-| Research cycle + schema | `src/juniorstock/cycle.py` |
-| Home handoff | `src/juniorstock/handoff.py` |
-| Local paper gate | `src/juniorstock/gate/local_paper.py` |
-| Research swarm entry | `src/juniorstock/engines/swarm/entry.py` |
-| Optional paper hook | `src/juniorstock/hooks/robinhood_grok.py` |
-
-## Quick start
+## Standalone
 
 ```bash
 pip install -e ".[dev]"
 make check
-python examples/synthetic_dry_run.py
+python -m juniorstock.cli SYN --close 100 --score 0.7 --report
 ```
+
+```python
+from juniorstock import cycle, close
+row = close("SYN", 100.0, 1_000_000, score=0.7)  # writes a local JSONL receipt
+```
+
+Local ledger: `~/.juniorhome/notes/quant_brain/juniorstock_research.jsonl`
+
+## What is in this repo
+
+| Capability | Where |
+|------------|--------|
+| I2_S / trit pack | `core/trit_pack.py` |
+| Research cycle + schema | `cycle.py` |
+| Local paper gate | `gate/local_paper.py` |
+| Local close + ledger | `close.py`, `ledger.py` |
+| Batch + report | `batch.py`, `report.py` |
+| Optional paper hook | `hooks/robinhood_grok.py` (no MCP call, no order) |
+
+## Optional companion
+
+JuniorHome can consume a handoff (`handoff.to_home()`) for a shared vault, viewport, and canonical gate. That is optional. This SDK does not require it, and nothing here places an order either way.
 
 ## Out of scope
 
-- Live broker wiring (operator-gated in JuniorHome, not enabled)
-- HID macros on equity trades
+- Live broker wiring
+- HID on equity
 - Model pull
 - Third-party capital or personalized advice
 
