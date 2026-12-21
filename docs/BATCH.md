@@ -3,11 +3,9 @@
 Protocol: goldend-osai-omega/1
 
 ```python
-from juniorstock.batch import run_batch
-run_batch([
-    {"ticker": "AAA", "close": 10.0, "volume": 100.0, "score": 0.8},
-])
+from juniorstock.batch import run_batch, schema_ok
+rows = run_batch([{"ticker": "AAA", "close": 10.0, "volume": 100.0, "score": 0.8}], write=False)
+assert schema_ok(rows)
 ```
 
-Writes paper rows to `~/.juniorhome/notes/quant_brain/juniorstock_research.jsonl`.
-No broker. No hardware.
+Each row is a schema-checked cycle. No broker. No hardware.

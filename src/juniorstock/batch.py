@@ -24,3 +24,7 @@ def run_batch(rows: list[dict[str, Any]], write: bool = True) -> list[dict[str, 
             append(result)
         out.append(result)
     return out
+
+
+def schema_ok(rows: list[dict[str, Any]]) -> bool:
+    return all(not row.get("schema_issues") for row in rows)
