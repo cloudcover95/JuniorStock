@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 
+from juniorstock.banner import BANNER
 from juniorstock.close import close
 from juniorstock.hooks.robinhood_grok import hook
 from juniorstock.report import summarize
@@ -14,7 +15,7 @@ from juniorstock.status import status
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="JuniorStock research CLI")
+    p = argparse.ArgumentParser(description=BANNER)
     p.add_argument("ticker", nargs="?", default="SYN")
     p.add_argument("--close-px", dest="close_px", type=float, default=100.0)
     p.add_argument("--volume", type=float, default=1_000_000)
@@ -23,11 +24,17 @@ def main() -> int:
     p.add_argument("--class", dest="asset_class", default="equity")
     p.add_argument("--report", action="store_true")
     p.add_argument("--status", action="store_true")
+    p.add_argument("--about", action="store_true")
     p.add_argument("--write", action="store_true")
     args = p.parse_args()
 
+    if args.about:
+        print(BANNER)
+        return 0
     if args.status:
-        print(json.dumps(status(), indent=2))
+        snap = status()
+        snap["banner"] = BANNER
+        print(json.dumps(snap, indent=2))
         return 0
 
     if args.hook == "robinhood-grok":
@@ -41,6 +48,7 @@ def main() -> int:
         )
     else:
         payload = close(args.ticker, args.close_px, args.volume, score=args.score, write=args.write)
+    payload["banner"] = BANNER
 
     if args.report:
         print(json.dumps(summarize([payload]), indent=2))
