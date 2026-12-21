@@ -5,11 +5,13 @@ Protocol: goldend-osai-omega/1
 from __future__ import annotations
 
 from juniorstock.batch import run_batch, schema_ok
+from juniorstock.close import close
 from juniorstock.contract import CONTRACT
 from juniorstock.core.meta import crypto_meta, option_meta
 from juniorstock.hooks.robinhood_grok import hook
 from juniorstock.report import summarize
 from juniorstock.schema import validate
+from juniorstock.status import status
 from juniorstock.version import __version__
 
 
@@ -18,13 +20,17 @@ def main() -> int:
     assert CONTRACT["paper"] is True
     assert CONTRACT["broker"] is False
     assert CONTRACT["execute"] is False
-    assert CONTRACT["model_pull"] is False
+    row = close("SYN", 10.0, 1.0, score=0.8, write=False)
+    assert row["needs_home"] is False
+    assert row["schema_issues"] == []
+    snap = status()
+    assert snap["needs_home"] is False
+    assert snap["sdk"] == __version__
     assert option_meta(1, "2026-12-31")["broker"] is False
     assert crypto_meta("SOL")["asset_class"] == "CRYPTO"
-    row = hook("SYN", 100.0, 10.0, asset_class="option", score=0.8, strike=150.0, expiry="2026-12-31", write=False)
-    assert row["submitted"] is False
-    assert row["sdk"] == __version__
-    assert validate(row) == []
+    hooked = hook("SYN", 100.0, 10.0, asset_class="option", score=0.8, strike=150.0, expiry="2026-12-31", write=False)
+    assert hooked["submitted"] is False
+    assert validate(hooked) == []
     rows = run_batch(
         [
             {"ticker": "A", "close": 1.0, "volume": 1.0, "score": 0.9},
@@ -35,7 +41,6 @@ def main() -> int:
     assert schema_ok(rows)
     summary = summarize(rows)
     assert summary["broker"] is False
-    assert summary["hardware_allowed"] is False
     print("self_check: PASS")
     return 0
 

@@ -17,6 +17,7 @@ from juniorstock.gate.local_paper import evaluate
 from juniorstock.hooks.robinhood_grok import hook as robinhood_grok
 from juniorstock.report import summarize
 from juniorstock.schema import validate
+from juniorstock.status import status
 
 __all__ = [
     "__version__",
@@ -27,6 +28,7 @@ __all__ = [
     "run_research",
     "cycle",
     "close",
+    "status",
     "evaluate",
     "run_batch",
     "schema_ok",
