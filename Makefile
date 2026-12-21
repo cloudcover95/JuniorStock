@@ -1,5 +1,5 @@
 # path: Makefile
-.PHONY: install test lint clean build phase-check self-check
+.PHONY: install test lint clean build phase-check self-check check
 
 install:
 	pip install --upgrade pip
@@ -17,6 +17,8 @@ phase-check:
 
 self-check:
 	python -c "import sys; sys.path.insert(0, 'src'); from juniorstock.checks.self_check import main; raise SystemExit(main())"
+
+check: phase-check self-check
 
 clean:
 	rm -rf build/ dist/ *.egg-info .pytest_cache
