@@ -28,6 +28,10 @@ apple_silicon = [
 hardware = [
     "pyserial"
 ]
+research = [
+    "yfinance>=0.2.40",
+    "requests>=2.31.0"
+]
 dev = [
     "pytest>=8.0.0",
     "ruff>=0.3.0",
