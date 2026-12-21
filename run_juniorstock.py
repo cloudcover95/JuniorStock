@@ -1,51 +1,50 @@
-import time, threading, numpy as np, pandas as pd, yfinance as yf, logging
-import uvicorn
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+"""Research runner. 127.0.0.1 only. Paper. No execute.
+Protocol: goldend-osai-omega/1
+"""
+from __future__ import annotations
 
-# Future imports mapped to the JuniorStock namespace
-from src.juniorstock.core.tensor_engine import UnifiedFinancialTensor
-# NOTE: Assume telemetry, hunter, and profitability modules are copied into src/juniorstock/
+import logging
+import time
 
 logging.basicConfig(level=logging.INFO, format="[*] %(message)s")
-app = FastAPI(title="JuniorStock V5.0 Flagship Node")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-engine = UnifiedFinancialTensor()
-ACTIVE_NET = ["BTC-USD", "ETH-USD", "SOL-USD", "SPY", "TSLA"] # Default fallback
+try:
+    import yfinance as yf
+except ImportError:
+    yf = None
 
-@app.get("/")
-async def serve_dashboard():
-    # Requires the Omni-Flex HTML to be moved to src/juniorstock/dashboard/
-    return FileResponse("src/juniorstock/dashboard/app.html")
+from juniorstock.feeds.safe_yf import as_scalar, closes_from_download
+from juniorstock.core.trit_pack import pack_telemetry
+from juniorstock.engines.swarm.research_runner import run_research
 
-def pipeline_loop():
-    logging.info("V5.0 Flagship Pipeline Engaged. Connecting to KPZ manifold...")
-    pulse_idx = 0
-    while True:
+ACTIVE = ["SPY"]
+
+
+def one_pulse(ticker: str) -> dict | None:
+    if yf is None:
+        logging.info("yfinance not installed — skip")
+        return None
+    raw = yf.download(ticker, period="5d", interval="1d", progress=False)
+    df = closes_from_download(raw, ticker)
+    if df is None:
+        return None
+    close = as_scalar(df["Close"].values[-1])
+    volume = as_scalar(df["Volume"].values[-1]) if "Volume" in df.columns else 0.0
+    payload = run_research(ticker, {"close": close, "volume": volume}, asset_type="EQUITY", consensus_score=0.5, qty=0.0)
+    pack = pack_telemetry(close, volume)
+    logging.info("[paper] %s close=%.2f pack_bytes=%s", ticker, close, len(pack.get("i2s_hex", "")) // 2)
+    return payload
+
+
+def main() -> None:
+    logging.info("Research runner. 127.0.0.1 mindset. No bind. No execute.")
+    for t in ACTIVE:
         try:
-            raw_data = yf.download(ACTIVE_NET, period="1d", interval="1m", group_by="ticker", progress=False)
-            for t in ACTIVE_NET:
-                try:
-                    df = raw_data[t].dropna() if isinstance(raw_data.columns, pd.MultiIndex) else raw_data.dropna()
-                    if len(df) < 60: continue
-                    C, H, L = df['Close'].values, df['High'].values, df['Low'].values
-                    metrics = engine.process_manifold(C, H, L)
-                    
-                    # Compute Delta Q
-                    delta_q = engine.compute_delta_q(metrics["q_mark"])
-                    
-                    # Telemetry injection goes here (jcllc_registry.ingest)
-                    logging.info(f"[Pulse {pulse_idx:04d}] {t} | Q: {metrics['q_mark'][0]:.4f} | K-alpha: {metrics['k_alpha'][0]:.4f}")
-                except KeyError: continue
-                
-            pulse_idx += 1
-            time.sleep(60)
+            one_pulse(t)
         except Exception as e:
-            logging.error(f"Root Node Failure: {e}")
-            time.sleep(40)
+            logging.error("%s: %s", t, e)
+        time.sleep(1)
+
 
 if __name__ == "__main__":
-    threading.Thread(target=pipeline_loop, daemon=True).start()
-    uvicorn.run(app, host="0.0.0.0", port=8080)
+    main()
