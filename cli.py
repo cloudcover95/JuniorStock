@@ -1,7 +1,10 @@
 # juniorstock/cli.py
 import argparse
 import sys
-from juniorstock.engine.async_router import JuniorEngineLoop
+try:
+    from juniorstock.engine.async_router import JuniorEngineLoop
+except ImportError:  # legacy root engine/ not packaged under src/
+    JuniorEngineLoop = None  # type: ignore
 
 def display_banner():
     print("==================================================")
@@ -37,7 +40,7 @@ def main():
     if args.command == "engine":
         run_engine_loop(args.hz)
     elif args.command == "ui":
-        run_ui_server("0.0.0.0", args.port)
+        run_ui_server("127.0.0.1", args.port)
     else:
         parser.print_help()
         sys.exit(1)
@@ -200,6 +203,14 @@ def run_consensus_engine(node_id: str):
 # parser_dag = subparsers.add_parser("dag-loop", help="Ignite DAG Consensus & Enclave Engine")
 
 # --- Phase 28 Dispatch Override ---
+try:
+    router
+except NameError:  # no FastAPI router in CLI context; keep importable
+    class _NoRouter:
+        def post(self, *_a, **_k):
+            return lambda fn: fn
+    router = _NoRouter()
+
 @router.post("/api/devops/sync")
 async def manual_sync():
     """

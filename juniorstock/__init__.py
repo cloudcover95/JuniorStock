@@ -1,17 +1,16 @@
-"""Root shim. Does not shadow src/juniorstock.
-
-The installable package lives in src/juniorstock (see pyproject.toml).
-This file exists so an accidental import from the repo root fails closed
-instead of loading placeholder text.
+"""Root bridge to the installable package in src/juniorstock.
+Protocol: goldend-osai-omega/1.
 """
-import sys
-from pathlib import Path
+import importlib.util as _ilu
+import sys as _sys
+from pathlib import Path as _Path
 
-_SRC = Path(__file__).resolve().parent.parent / "src"
-if _SRC.is_dir() and str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
-
-try:
-    from juniorstock import *  # noqa: F401,F403 — real package under src/
-except Exception:
-    __all__ = []
+_SRC_PKG = _Path(__file__).resolve().parent.parent / "src" / "juniorstock"
+__path__ = [str(_SRC_PKG), str(_Path(__file__).resolve().parent)]
+_spec = _ilu.spec_from_file_location(
+    __name__, _SRC_PKG / "__init__.py", submodule_search_locations=__path__
+)
+_mod = _ilu.module_from_spec(_spec)
+_sys.modules[__name__] = _mod
+_spec.loader.exec_module(_mod)
+globals().update(_mod.__dict__)
