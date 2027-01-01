@@ -5,7 +5,7 @@ V5.5: Sovereign Analytical Consensus (JuniorTradingAgents Fork)
 MLX-vectorized manifold audit layer for JuniorStock.
 
 Replaces scalar/vibe-based analyst logic with deterministic,
-Apple Silicon vectorized tensor audits on the raw SVD manifold.
+Apple Silicon vectorized tensor audits on the raw trit manifold (JUNIOR_SVD=0).
 
 All heavy operations use mlx.core when available. Zero scalar Python
 loops inside the audit pipeline.
@@ -59,7 +59,7 @@ class KinematicTechnicalAnalyst(SovereignAnalystNode):
     """
     MLX-vectorized technical analyst.
 
-    Operates directly on the raw SVD manifold tensor.
+    Operates directly on the raw trit manifold (JUNIOR_SVD=0) tensor.
     Computes:
     - Manifold Frobenius norm
     - Approximate surface velocity (K_alpha proxy via trace of squared differences)
@@ -78,9 +78,9 @@ class KinematicTechnicalAnalyst(SovereignAnalystNode):
 
             if M.ndim >= 2:
                 try:
-                    _, S, _ = mx.linalg.svd(M, full_matrices=False)
-                    eigenvalue_spread = (S[0] / (S[-1] + 1e-8)).item() if len(S) > 0 else 1.0
-                    z_score_proxy = (S[0] - mx.mean(S)).item() / (mx.std(S).item() + 1e-8)
+                    norms = mx.sqrt(mx.sum(M * M, axis=1))  # row-norm spectrum, no SVD
+                    eigenvalue_spread = (mx.max(norms) / (mx.min(norms) + 1e-8)).item() if len(norms) > 0 else 1.0
+                    z_score_proxy = (mx.max(norms) - mx.mean(norms)).item() / (mx.std(norms).item() + 1e-8)
                 except Exception:
                     eigenvalue_spread = 1.0
                     z_score_proxy = 0.0

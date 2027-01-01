@@ -67,7 +67,7 @@ class TechnicalAnalyst:
     MLX-vectorized technical analyst operating on raw manifold tensor.
 
     Computes KPZ-Alpha proxy, z-score, and breakout signals directly
-    from the SVD manifold using vectorized operations.
+    from the trit manifold (JUNIOR_SVD=0) using vectorized operations.
     """
 
     def analyze(self, ticker: str, market_context: Dict[str, Any]) -> Dict[str, Any]:
@@ -83,9 +83,9 @@ class TechnicalAnalyst:
                 k_alpha = (frob - prev_norm) / (abs(prev_norm) + 1e-8)
 
                 try:
-                    _, S, _ = mx.linalg.svd(M, full_matrices=False)
-                    if len(S) > 1:
-                        z_score = ((S[0] - mx.mean(S)) / (mx.std(S) + 1e-8)).item()
+                    norms = mx.sqrt(mx.sum(M * M, axis=1))  # row-norm spectrum, no SVD
+                    if len(norms) > 1:
+                        z_score = ((mx.max(norms) - mx.mean(norms)) / (mx.std(norms) + 1e-8)).item()
                 except Exception:
                     pass
 

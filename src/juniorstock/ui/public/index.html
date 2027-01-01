@@ -6,8 +6,7 @@
   <link rel="stylesheet" href="vendor/jc-tailwind.css"/>
   <script src="vendor/jc-network-gate.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
-    body { font-family: 'JetBrains Mono', monospace; background-color: #050505; color: #e5e5e5; }
+    body { font-family: ui-monospace, monospace; background-color: #050505; color: #e5e5e5; }
     .ticker-tape { animation: ticker 20s linear infinite; white-space: nowrap; }
     @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
   </style>
@@ -20,7 +19,7 @@
         <div class="w-8 h-8 bg-amber-400 rounded flex items-center justify-center text-black font-bold">JS</div>
         <div>
           <div class="text-xl font-bold tracking-tighter">JuniorStock</div>
-          <div class="text-[10px] text-amber-400">WEB3 / QUANT NODE [WS: CONNECTED]</div>
+          <div class="text-[10px] text-amber-400">WEB3 / QUANT NODE [WS: OPERATOR-INITIATED, NOT CONNECTED]</div>
         </div>
       </div>
       <button onclick="connectWallet()" id="wallet-btn" class="bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-2 rounded text-xs transition flex items-center gap-2">
@@ -29,7 +28,7 @@
     </div>
     <div class="border-t border-white/5 bg-zinc-900/50 py-1 text-[10px] overflow-hidden flex">
         <div class="ticker-tape text-emerald-400">
-            BTC/USD 142,305.10 (+2.4%) • ETH/USD 6,102.40 (+1.1%) • SOL/USD 245.90 (+5.6%) • SPY 610.25 (+0.4%) • QQQ 512.10 (+0.8%)
+            NO LIVE DATA — operator refresh required; descriptive only, not advice; MIT; zero-CDN
         </div>
     </div>
   </div>
