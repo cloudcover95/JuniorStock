@@ -17,7 +17,7 @@ input{background:#0d0d10;color:var(--ink);border:1px solid var(--line);border-ra
 footer{padding:12px;color:var(--mut);font-size:12px}
 </style></head><body><main><div class="panel">
 <h2>Sovereign sector treemap <span class="mut">JuniorStock slot10</span></h2>
-<p>Velocity / acceleration / z-score / mesh-fold + 8-phase badge per
+<p>Velocity / acceleration / z-score / mesh-fold + 8-phase badge + trit sign encoding + coral polyp per
 asset, computed from real free delayed Stooq daily history. Area =
 1+|z|. Colour hue by velocity sign. Tiles stay empty until you click
 — no simulated data, delayed never live, paper only.</p>
@@ -43,9 +43,13 @@ function sovereign(closes){
  const fold=rsd>0?rsd/Math.max(eff,1e-9):0;
  const oct=Math.floor(((Math.atan2(accel,vel)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/(Math.PI/4))%8;
  const r4=v=>Math.round(v*10000)/10000;
+ const ts=(v,d)=>v>d?1:v<-d?-1:0,tv=ts(vel,0.0005);
  return{price:closes[closes.length-1],velocity_pct_day:r4(vel*100),
   acceleration_pct_day:r4(accel*100),zscore:r4(z),
-  mesh_fold:Math.round(fold*1e6)/1e6,phase:PHASES[oct]};
+  mesh_fold:Math.round(fold*1e6)/1e6,phase:PHASES[oct],
+  trit:{velocity:tv,acceleration:ts(accel,0.0005),zscore:ts(z,0.25),
+   returns20:r20.map(r=>ts(r,0.001))},
+  polyp:tv>0?'extended':tv<0?'retracted':'dormant'};
 }
 function layout(rows,x,y,w,h,out){
  if(!rows.length)return;
@@ -68,7 +72,8 @@ function render(rows){
   d.style.background=v>=0?'rgba(42,80,120,.85)':'rgba(120,58,32,.85)';
   d.innerHTML='<b>'+c.r.symbol+'</b> '+c.r.sector+'<br>'+c.r.price+
    '<br><span class="phase">'+c.r.phase+'</span><br>v '+v+'%/d · a '+
-   c.r.acceleration_pct_day+' · z '+c.r.zscore+' · fold '+c.r.mesh_fold;
+   c.r.acceleration_pct_day+' · z '+c.r.zscore+' · fold '+c.r.mesh_fold+
+   (c.r.polyp?'<br>polyp '+c.r.polyp+' · trit v'+c.r.trit.velocity+'/a'+c.r.trit.acceleration+'/z'+c.r.trit.zscore:'');
   map.appendChild(d);});
 }
 document.getElementById('go').onclick=async()=>{
