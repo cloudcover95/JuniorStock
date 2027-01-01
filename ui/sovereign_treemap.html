@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- Sovereign sector treemap — JuniorStock primary surface. MIT
+(JuniorCloud LLC). Single file, zero CDN, no account/cloud/telemetry.
+Fields computed from free delayed Stooq daily history, fetched only
+on operator click. No simulated prices or phases. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Treemap — JuniorStock</title><style>
+:root{--bg:#09090b;--panel:#121214;--line:#2a2a2e;--ink:#ecece8;--mut:#9a9a94;--gold:#e6c35c;--pos:#7ab8e0;--neg:#e07a4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:14px}.panel{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+button{background:#2a3358;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer}
+input{background:#0d0d10;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px}
+.mut{color:var(--mut)}#map{position:relative;height:480px;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px;background:#0d0d10}
+.cell{position:absolute;border:1px solid #000;padding:6px;overflow:hidden;font-size:12px}
+.cell b{font-size:15px}.phase{color:var(--gold)}
+footer{padding:12px;color:var(--mut);font-size:12px}
+</style></head><body><main><div class="panel">
+<h2>Sovereign sector treemap <span class="mut">JuniorStock slot10</span></h2>
+<p>Velocity / acceleration / z-score / mesh-fold + 8-phase badge per
+asset, computed from real free delayed Stooq daily history. Area =
+1+|z|. Colour hue by velocity sign. Tiles stay empty until you click
+— no simulated data, delayed never live, paper only.</p>
+<label>watchlist <input id="syms" size="42" value="AAPL MSFT NVDA SPY GLD JPM XOM UNH AMZN"></label>
+<button type="button" id="go">Fetch history + compute (operator initiated)</button>
+<p class="mut" id="note">No fetch on page load.</p>
+<div id="map"><div class="mut" style="padding:14px">No computed tiles yet.</div></div>
+</div></main>
+<footer>goldend-osai-omega/1 · rate 0.05 · flags mint/socket/fetch/model_pull/ue5_launch/ml_kem/train = false · MIT · no account · no cloud · no telemetry</footer>
+<script>
+const PHASES=['Bull Accel','Early Recovery','Stabilizing','Late Bear','Bear Accel','Market Bottom','Market Top','Bear Onset'];
+const SECTORS={AAPL:'Technology',MSFT:'Technology',NVDA:'Technology',GOOGL:'Technology',META:'Technology',AMD:'Technology',AMZN:'Consumer',TSLA:'Consumer',HD:'Consumer',JPM:'Financials',BAC:'Financials',GS:'Financials',XOM:'Energy',CVX:'Energy',UNH:'Healthcare',LLY:'Healthcare',SPY:'Index',QQQ:'Index',GLD:'Commodity',SLV:'Commodity'};
+function sovereign(closes){
+ if(closes.length<21)return null;
+ const rets=[];for(let i=1;i<closes.length;i++)rets.push(Math.log(closes[i]/closes[i-1]));
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const vel=avg(rets.slice(-5)),accel=vel-avg(rets.slice(-10,-5));
+ const w=closes.slice(-20),mean=avg(w),sd=Math.sqrt(avg(w.map(c=>(c-mean)**2)));
+ const z=sd>0?(closes[closes.length-1]-mean)/sd:0;
+ const r20=rets.slice(-20),rm=avg(r20),rsd=Math.sqrt(avg(r20.map(r=>(r-rm)**2)));
+ const path=r20.reduce((x,r)=>x+Math.abs(r),0);
+ const eff=path>0?Math.abs(r20.reduce((x,r)=>x+r,0))/path:0;
+ const fold=rsd>0?rsd/Math.max(eff,1e-9):0;
+ const oct=Math.floor(((Math.atan2(accel,vel)%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/(Math.PI/4))%8;
+ const r4=v=>Math.round(v*10000)/10000;
+ return{price:closes[closes.length-1],velocity_pct_day:r4(vel*100),
+  acceleration_pct_day:r4(accel*100),zscore:r4(z),
+  mesh_fold:Math.round(fold*1e6)/1e6,phase:PHASES[oct]};
+}
+function layout(rows,x,y,w,h,out){
+ if(!rows.length)return;
+ if(rows.length===1){out.push({r:rows[0],x,y,w,h});return;}
+ const total=rows.reduce((s,r)=>s+r.weight,0);let acc=0,cut=1;
+ for(let i=0;i<rows.length-1;i++){acc+=rows[i].weight;cut=i+1;
+  if(acc>=total/2)break;}
+ const frac=rows.slice(0,cut).reduce((s,r)=>s+r.weight,0)/total;
+ if(w>=h){layout(rows.slice(0,cut),x,y,w*frac,h,out);
+  layout(rows.slice(cut),x+w*frac,y,w*(1-frac),h,out);}
+ else{layout(rows.slice(0,cut),x,y,w,h*frac,out);
+  layout(rows.slice(cut),x,y+h*frac,w,h*(1-frac),out);}
+}
+function render(rows){
+ const map=document.getElementById('map');map.innerHTML='';
+ const cells=[];layout(rows,0,0,100,100,cells);
+ cells.forEach(c=>{const d=document.createElement('div');d.className='cell';
+  d.style.left=c.x+'%';d.style.top=c.y+'%';d.style.width=c.w+'%';d.style.height=c.h+'%';
+  const v=c.r.velocity_pct_day;
+  d.style.background=v>=0?'rgba(42,80,120,.85)':'rgba(120,58,32,.85)';
+  d.innerHTML='<b>'+c.r.symbol+'</b> '+c.r.sector+'<br>'+c.r.price+
+   '<br><span class="phase">'+c.r.phase+'</span><br>v '+v+'%/d · a '+
+   c.r.acceleration_pct_day+' · z '+c.r.zscore+' · fold '+c.r.mesh_fold;
+  map.appendChild(d);});
+}
+document.getElementById('go').onclick=async()=>{
+ const note=document.getElementById('note');note.textContent='fetching free delayed history…';
+ const syms=document.getElementById('syms').value.toUpperCase().split(/[\s,]+/)
+  .filter(s=>/^[A-Z][A-Z.]{0,9}$/.test(s)).slice(0,20);
+ const rows=[],fails=[];
+ for(const s of syms){
+  try{const r=await fetch('https://stooq.com/q/d/l/?s='+s.toLowerCase()+'.us&i=d');
+   if(!r.ok)throw new Error(r.status);
+   const closes=(await r.text()).trim().split(/\r?\n/).slice(1)
+    .map(l=>parseFloat(l.split(',')[4])).filter(v=>isFinite(v)&&v>0);
+   const f=sovereign(closes);
+   if(!f){fails.push(s+' insufficient history');continue;}
+   rows.push(Object.assign({symbol:s,sector:SECTORS[s]||'Unclassified',
+    weight:1+Math.abs(f.zscore)},f));}
+  catch(e){fails.push(s+' fetch failed ('+e+')');}}
+ rows.sort((a,b)=>a.sector<b.sector?-1:a.sector>b.sector?1:b.weight-a.weight);
+ if(rows.length)render(rows);
+ note.textContent='computed '+rows.length+' from Stooq free delayed history'+
+  (fails.length?'; '+fails.join('; '):'')+' · paper only';
+};
+</script></body></html>
