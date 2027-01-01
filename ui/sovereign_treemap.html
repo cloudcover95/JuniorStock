@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Sovereign sector treemap — JuniorStock primary surface. MIT
+<!-- Sovereign sector treemap — JuniorStock primary surface. Apache-2.0 (repo LICENSE)
 (JuniorCloud LLC). Single file, zero CDN, no account/cloud/telemetry.
 Fields computed from free delayed Stooq daily history, fetched only
 on operator click. No simulated prices or phases. -->
@@ -20,13 +20,13 @@ footer{padding:12px;color:var(--mut);font-size:12px}
 <p>Velocity / acceleration / z-score / mesh-fold + 8-phase badge + trit sign encoding + coral polyp per
 asset, computed from real free delayed Stooq daily history. Area =
 1+|z|. Colour hue by velocity sign. Tiles stay empty until you click
-— no simulated data, delayed never live, paper only.</p>
+— no simulated data, delayed never live, paper only. Descriptive fields only — not investment advice, no unique calls.</p>
 <label>watchlist <input id="syms" size="42" value="AAPL MSFT NVDA SPY GLD JPM XOM UNH AMZN"></label>
 <button type="button" id="go">Fetch history + compute (operator initiated)</button>
 <p class="mut" id="note">No fetch on page load.</p>
 <div id="map"><div class="mut" style="padding:14px">No computed tiles yet.</div></div>
 </div></main>
-<footer>goldend-osai-omega/1 · rate 0.05 · flags mint/socket/fetch/model_pull/ue5_launch/ml_kem/train = false · MIT · no account · no cloud · no telemetry</footer>
+<footer>goldend-osai-omega/1 · rate 0.05 · flags mint/socket/fetch/model_pull/ue5_launch/ml_kem/train = false · Apache-2.0 · no account · no cloud · no telemetry</footer>
 <script>
 const PHASES=['Bull Accel','Early Recovery','Stabilizing','Late Bear','Bear Accel','Market Bottom','Market Top','Bear Onset'];
 const SECTORS={AAPL:'Technology',MSFT:'Technology',NVDA:'Technology',GOOGL:'Technology',META:'Technology',AMD:'Technology',AMZN:'Consumer',TSLA:'Consumer',HD:'Consumer',JPM:'Financials',BAC:'Financials',GS:'Financials',XOM:'Energy',CVX:'Energy',UNH:'Healthcare',LLY:'Healthcare',SPY:'Index',QQQ:'Index',GLD:'Commodity',SLV:'Commodity'};

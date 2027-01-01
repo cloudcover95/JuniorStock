@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 JuniorCloud LLC (cloudcover95).
 # Protocol: goldend-osai-omega/1
 """SovereignEngine: kinematic fields from real daily closes.
+
+Compliance: descriptive math only. No unique/personalized calls,
+no buy/sell/tax advice, no ProfitOracle tax_strategy_call surface.
+Paper gate only; predictions, if ledgered, are scored vs outcomes.
 
 Primary home: JuniorStock (slot10). JuniorHome markets page is the
 package sync of this surface. Computed, never simulated: fields
